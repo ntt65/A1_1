@@ -50,7 +50,7 @@
 #### 2) 왜 원본 데이터는 Git에 없고 Kaggle → `restore_hm_sample.py` 과정을 거치는가?
 * **Git 제외 이유:** H&M 대회 데이터는 규정에 동의한 사용자만 쓸 수 있어 외부 재배포가 금지되어 있습니다. [.gitignore](https://github.com/ntt65/A1_1/blob/main/.gitignore)와 [`check_repository()`](https://github.com/ntt65/A1_1/blob/main/utils/repository_checks.py#L39)로 원본 CSV·이미지·ZIP이 Git에 올라가지 않도록 막습니다.
 * **추출 → 복원 2단계 흐름:**
-  1. **Kaggle에서 작은 표본만 추출:** [prepare_hm_sample.ipynb](https://github.com/ntt65/A1_1/blob/main/notebooks/prepare_hm_sample.ipynb)가 수천만 행 원본 중 3개월·고객 1,000명·이미지 200장을 골라 `hm_sample.zip`으로 만듭니다. ZIP의 `sample_manifest.json`은 사용한 기간·채널·시드와 기준일을 남긴 추출 기록입니다. [추출 기록 생성 코드](../notebooks/prepare_hm_sample.ipynb?plain=1#L234)
+  1. **Kaggle에서 작은 표본만 추출:** [prepare_hm_sample.ipynb](https://github.com/ntt65/A1_1/blob/main/notebooks/prepare_hm_sample.ipynb)가 수천만 행 원본 중 3개월·고객 1,000명·이미지 200장을 골라 `hm_sample.zip`으로 만듭니다. ZIP의 `sample_manifest.json`은 사용한 기간·채널·시드와 기준일을 남긴 추출 기록입니다. [추출 기록 생성 코드](../notebooks/prepare_hm_sample.ipynb?plain=1#L269)
   2. **로컬 검증 후 복원:** [`restore_sample()`](https://github.com/ntt65/A1_1/blob/main/scripts/restore_hm_sample.py#L30)이 ZIP 내부 파일 목록, 추출 기록에 적힌 이미지 수, 기존 파일 충돌, SHA-256 체크섬을 검사한 뒤 `data/raw/hm/`에 풉니다. 추출 기록의 로컬 경로는 `data/raw/hm/sample_manifest.json`입니다. (이미 같은 파일이 있으면 건너뛰고, 내용이 다른 기존 파일은 덮어쓰지 않아 데이터 손상을 막습니다.)
 
 #### 3) 보충 · Kaggle 표본 추출 설정 (`prepare_hm_sample.ipynb` In [1])
