@@ -32,9 +32,9 @@ SRC: [src/pipeline.py](../src/pipeline.py)의 DataAnalyzer가 상태와 순서�
 
 EDA는 결론이나 모델을 만들기 전에 **데이터를 먼저 눈으로 확인하고 검증할 가설을 세우는 사전 점검**이다. 이 프로젝트에서는 다음 네 단계가 순서대로 코드에 구현되어 있다.
 
-1. **구조 확인** (*행·열 수와 자료형 확인*): [`DataAnalyzer.load_data()`](../src/pipeline.py#L36)와 [`join_products()`](../src/pipeline.py#L71)로 데이터를 읽은 뒤 [분석 노트북](../notebooks/analysis_report.ipynb)의 `NB_LOAD`에서 `head()`, `info()`, `describe()`로 **8,084행·9열**과 ID·날짜 자료형을 먼저 확인한다.
-2. **결측 확인** (*비어 있는 값의 위치와 원인 파악*): [`extract_image_features()`](../src/pipeline.py#L189) 실행 후 4,705개 상품 중 관측 성공(`ok`) 200개, 원본 누락(`missing`) 9개, 표본 미포함(`not_sampled`) 4,496개를 구분하고 [`handle_missing_values()`](../src/pipeline.py#L129)로 **EDA 사본에만** 대치한다.
-3. **분포 확인** (*값의 쏠림과 극단값 파악*): [`summarize()`](../src/pipeline.py#L177), [`clip_outliers()`](../src/pipeline.py#L156), [`make_figures()`](../utils/reporting.py#L35)로 `price`의 오른쪽 긴 꼬리와 `1.5×IQR` 상한 초과 **212행**을 확인한다.
+1. **구조 확인** (*행·열 수와 자료형 확인*): [`DataAnalyzer.load_data()`](../src/pipeline.py#L31)와 [`join_products()`](../src/pipeline.py#L54)로 데이터를 읽은 뒤 [분석 노트북](../notebooks/analysis_report.ipynb)의 `NB_LOAD`에서 `head()`, `info()`, `describe()`로 **8,084행·9열**과 ID·날짜 자료형을 먼저 확인한다.
+2. **결측 확인** (*비어 있는 값의 위치와 원인 파악*): [`extract_image_features()`](../src/pipeline.py#L218) 실행 후 4,705개 상품 중 관측 성공(`ok`) 200개, 원본 누락(`missing`) 9개, 표본 미포함(`not_sampled`) 4,496개를 구분하고 [`handle_missing_values()`](../src/pipeline.py#L158)로 **EDA 사본에만** 대치한다.
+3. **분포 확인** (*값의 쏠림과 극단값 파악*): [`summarize()`](../src/pipeline.py#L206), [`clip_outliers()`](../src/pipeline.py#L185), [`make_figures()`](../utils/reporting.py#L35)로 `price`의 오른쪽 긴 꼬리와 `1.5×IQR` 상한 초과 **212행**을 확인한다.
 4. **관계 확인 → 가설 수립** (*변수 간 연관에서 실험 아이디어 도출*): [`pair_correlation()`](../utils/reporting.py#L8)으로 `Frequency`–`Monetary`(`r = 0.6397`) 등의 선형 연관을 확인한 뒤, [`write_insights()`](../utils/reporting.py#L73)에서 VIP 우선 알림이나 New 추가 구매 유도 같은 **대조 실험 가설**을 만든다.
 
 ## 2. 표와 자료형
@@ -202,7 +202,7 @@ SRC: [utils/analytics.py](../utils/analytics.py)의 `clean_transactions`, `imput
 | **대치 대상 / 표본 미포함 격리** | `209`개(`ok` 200 + `missing` 9) / `4,496`개 | 전체 상품 `4,705`개 중 미표본(`not_sampled`) `4,496`개는 평균 대치 제외 |
 
 #### 4. 구현 위치 및 설계 패턴
-* **구현 위치:** [`DataAnalyzer.handle_missing_values`](../src/pipeline.py#L129) · [`DataAnalyzer.handle_missing`](../src/pipeline.py#L141) → [`impute_features`](../utils/analytics.py#L71)
+* **구현 위치:** [`DataAnalyzer.handle_missing_values`](../src/pipeline.py#L158) · [`DataAnalyzer.handle_missing`](../src/pipeline.py#L170) → [`impute_features`](../utils/analytics.py#L71)
 * **호환성 설계 (Bridge / 위임 패턴):** 평가 인터페이스 호환용 메서드(`handle_missing`)가 내부 단일 핵심 로직(`handle_missing_values`)을 호출하도록 위임하여 코드 중복을 제거하고 동일한 결측치 처리 결과를 보장한다.
 * **시계열 모델 확장 시 주의사항:** 예측 모델 학습 단계에서는 미래 정보 역참조(Data Leakage)를 방지하기 위해 반드시 기준 시점 $T$ 이전 학습 데이터(Train Window)에서만 그룹 평균을 산출(`fit`)하고, 검증·테스트 구간에는 해당 통계량을 적용(`transform`)해야 한다.
 
@@ -276,7 +276,7 @@ SRC: [utils/analytics.py](../utils/analytics.py)의 `iqr_limits`, [utils/reporti
   * **EDA 시각화 사본(`clipped_amount`):** 상한 초과 `212`행을 상한선 `0.061847`로 치환하여 중앙값(`0.022017`)은 동일하게 유지하면서 표본분산만 `0.000222373` → `0.000184101` (**`-17.21%`**) 축소했다.
   * **원본 `price` 열 보존:** RFM Monetary 및 월별 매출 집계에는 클리핑하지 않은 유효 원금액 합계 **`202.212746`**을 그대로 사용한다.
 * **한계점:** 상품군별 가격대 차이를 통합한 단일 전역 경계는 고가 상품군의 정상 거래까지 이상치로 표시할 수 있으며, $\text{IQR} = 0$인 상수 분포에서는 상·하한이 동일 값으로 수렴한다.
-* **구현 위치:** [`iqr_limits`](../utils/analytics.py#L117), [`DataAnalyzer.detect_outliers`](../src/pipeline.py#L145) · [`DataAnalyzer.clip_outliers`](../src/pipeline.py#L156), [analysis_report.ipynb](../notebooks/analysis_report.ipynb) (`NB_CLEAN`, `NB_PLOTS`)
+* **구현 위치:** [`iqr_limits`](../utils/analytics.py#L117), [`DataAnalyzer.detect_outliers`](../src/pipeline.py#L174) · [`DataAnalyzer.clip_outliers`](../src/pipeline.py#L185), [analysis_report.ipynb](../notebooks/analysis_report.ipynb) (`NB_CLEAN`, `NB_PLOTS`)
 
 ## 8. 시각화 6종 읽기
 
@@ -492,11 +492,11 @@ SRC: [AGENTS.md](../AGENTS.md), [utils/run_checks.py](../utils/run_checks.py), [
 
 | 약자 / 용어 | 풀네임 (Full Name) | 프로젝트 내 핵심 역할 및 코드 위치 |
 | --- | --- | --- |
-| **RFM** | Recency, Frequency, Monetary | 최근 구매일·고유 구매일 수·유효 구매 금액 기반 세분화 ([`calculate_rfm`](../src/pipeline.py#L162)) |
+| **RFM** | Recency, Frequency, Monetary | 최근 구매일·고유 구매일 수·유효 구매 금액 기반 세분화 ([`calculate_rfm`](../src/pipeline.py#L191)) |
 | **OOP** | Object-Oriented Programming | `DataAnalyzer` 클래스 중심의 상태·메서드 캡슐화 ([`DataAnalyzer`](../src/pipeline.py#L20)) |
 | **EDA** | Exploratory Data Analysis | `head()`, `info()`, `describe()`, 시각화 6종으로 구조·결측·분포·관계 파악 |
-| **IQR** | Interquartile Range | 사분위수 범위($Q_3 - Q_1$) 기반 이상치 탐지·EDA 사본 보정 ([`detect_outliers`](../src/pipeline.py#L145)) |
-| **RGB / Mean / Std** | Red-Green-Blue / Mean / Std | 정규화(`0~1`)된 3차원 이미지 픽셀의 밝기(평균)·대비(표준편차) 피처 ([`extract_image_features`](../src/pipeline.py#L189)) |
+| **IQR** | Interquartile Range | 사분위수 범위($Q_3 - Q_1$) 기반 이상치 탐지·EDA 사본 보정 ([`detect_outliers`](../src/pipeline.py#L174)) |
+| **RGB / Mean / Std** | Red-Green-Blue / Mean / Std | 정규화(`0~1`)된 3차원 이미지 픽셀의 밝기(평균)·대비(표준편차) 피처 ([`extract_image_features`](../src/pipeline.py#L218)) |
 | **KPI** | Key Performance Indicator | 캠페인 실행 후 성과를 검증하는 핵심 지표(재구매율, 고객당 마진 등) |
 | **LTV** | Lifetime Value | 한 고객이 유지 기간 동안 기업에 기여하는 생애 총 가치(현재 데이터만으로 단정하지 않음) |
 
@@ -507,7 +507,7 @@ SRC: [AGENTS.md](../AGENTS.md), [utils/run_checks.py](../utils/run_checks.py), [
    $$\mu = \frac{1}{H \cdot W \cdot C} \sum_{h,w,c} I(h,w,c), \qquad \sigma = \sqrt{\frac{1}{H \cdot W \cdot C} \sum_{h,w,c} (I(h,w,c) - \mu)^2}$$
    - **비즈니스 의미:** 딥러닝 비전 모델 없이도 밝은 배경·대비 등 시각적 요약 피처를 빠르게 추출해 상품군별 분포 탐색에 활용할 수 있다.
 
-2. **2단계 계층적 결측 대치를 쓰는 비즈니스 이유** — [`handle_missing_values`](../src/pipeline.py#L129) → [`impute_features`](../utils/analytics.py#L71)
+2. **2단계 계층적 결측 대치를 쓰는 비즈니스 이유** — [`handle_missing_values`](../src/pipeline.py#L158) → [`impute_features`](../utils/analytics.py#L71)
    - 고가 아우터 카테고리의 결측치를 양말 등이 섞인 전체 상품 평균으로 채우면 카테고리 고유 특성이 왜곡된다. 따라서 1단계로 `product_type_name` 그룹 평균을 먼저 적용하고, 그룹 전체가 비어 있는 경우에만 2단계로 대치 전 전체 관측 평균(fallback)을 사용한다.
 
 3. **KPI와 LTV 개념** — [`write_insights`](../utils/reporting.py#L73)

@@ -12,20 +12,20 @@
 
 | 문항 묶음 | 노트북 셀(`NB_*`) | 핵심 수치·증거 (발표 키워드) | 코드(SRC) |
 | --- | --- | --- | --- |
-| **1–3 · 클래스·실행·입력** | `NB_LOAD` (`1196c1cf`) | `DataAnalyzer`, 결측 두 이름(`handle_missing_values`/`handle_missing`) 동일 구현, 조인 후 **8,084행·9열**, `head()`/`info()`/`describe()` 보존 | [`DataAnalyzer`](https://github.com/ntt65/A1_1/blob/main/src/pipeline.py#L20) · [`load_data`](https://github.com/ntt65/A1_1/blob/main/src/pipeline.py#L36) · [test_analytics.py](https://github.com/ntt65/A1_1/blob/main/tests/test_analytics.py) |
-| **4 · 파생 피처** | `NB_FEATURES` (`936e811c`) | `image_mean`/`std`, `prod_name_length`/`word_count`, 가상 입력 `"Blue cotton shirt"` → **17자·3단어**, 이미지 관측 **200개** | [`extract_text_features`](https://github.com/ntt65/A1_1/blob/main/src/pipeline.py#L236) · [`extract_product_image_features`](https://github.com/ntt65/A1_1/blob/main/utils/image_features.py#L64) |
-| **5–6 · IQR·그림** | `NB_CLEAN` (`a32f822f`), `NB_PLOTS` (`87a953b4`) | `1.5×IQR` **212행** 탐지, 하한 **−0.012729**·상한 **0.061847**, 필수 차트 6종 | [`clip_outliers`](https://github.com/ntt65/A1_1/blob/main/src/pipeline.py#L156) · [`make_figures`](https://github.com/ntt65/A1_1/blob/main/utils/reporting.py#L35) |
-| **7 · 기술통계·상관** | `NB_STATS` (`333254fa`) | 상품 200쌍 `r = -0.9435`, 고객 1,000쌍 `r = 0.6397` (분석 단위 분리) | [`summarize`](https://github.com/ntt65/A1_1/blob/main/src/pipeline.py#L177) · [`pair_correlation`](https://github.com/ntt65/A1_1/blob/main/utils/reporting.py#L8) |
+| **1–3 · 클래스·실행·입력** | `NB_LOAD` (`1196c1cf`) | `DataAnalyzer`, 결측 두 이름(`handle_missing_values`/`handle_missing`) 동일 구현, 조인 후 **8,084행·9열**, `head()`/`info()`/`describe()` 보존 | [`DataAnalyzer`](https://github.com/ntt65/A1_1/blob/main/src/pipeline.py#L20) · [`load_data`](https://github.com/ntt65/A1_1/blob/main/src/pipeline.py#L31) · [test_analytics.py](https://github.com/ntt65/A1_1/blob/main/tests/test_analytics.py) |
+| **4 · 파생 피처** | `NB_FEATURES` (`936e811c`) | `image_mean`/`std`, `prod_name_length`/`word_count`, 가상 입력 `"Blue cotton shirt"` → **17자·3단어**, 이미지 관측 **200개** | [`extract_text_features`](https://github.com/ntt65/A1_1/blob/main/src/pipeline.py#L265) · [`extract_product_image_features`](https://github.com/ntt65/A1_1/blob/main/utils/image_features.py#L64) |
+| **5–6 · IQR·그림** | `NB_CLEAN` (`a32f822f`), `NB_PLOTS` (`87a953b4`) | `1.5×IQR` **212행** 탐지, 하한 **−0.012729**·상한 **0.061847**, 필수 차트 6종 | [`clip_outliers`](https://github.com/ntt65/A1_1/blob/main/src/pipeline.py#L185) · [`make_figures`](https://github.com/ntt65/A1_1/blob/main/utils/reporting.py#L35) |
+| **7 · 기술통계·상관** | `NB_STATS` (`333254fa`) | 상품 200쌍 `r = -0.9435`, 고객 1,000쌍 `r = 0.6397` (분석 단위 분리) | [`summarize`](https://github.com/ntt65/A1_1/blob/main/src/pipeline.py#L206) · [`pair_correlation`](https://github.com/ntt65/A1_1/blob/main/utils/reporting.py#L8) |
 | **8 · 고객군·인사이트** | `NB_RFM` (`b4769e15`) | **VIP 270명**, **Churned 499명**, **New 149명**, **Loyal 82명**, 인사이트 3건(근거-실행-검증) | [`calculate_customer_rfm`](https://github.com/ntt65/A1_1/blob/main/utils/analytics.py#L128) · [`write_insights`](https://github.com/ntt65/A1_1/blob/main/utils/reporting.py#L73) |
-| **9–12 · 책임·축·설정·근거** | `NB_FEATURES`, `NB_CLEAN`, `NB_RFM` | 이미지 `N` 보존 & `(H,W,C)` 축약(`axis=(1,2,3)`), 대치·IQR은 **EDA 사본**, RFM은 **원금액** | [`extract_image_features`](https://github.com/ntt65/A1_1/blob/main/src/pipeline.py#L189) · [a1_1_detailed_plan.md](https://github.com/ntt65/A1_1/blob/main/docs/a1_1_detailed_plan.md) |
-| **13 · IQR 필요성·한계** | `NB_CLEAN` (`a32f822f`) | 이론 경계 밖: 정규 **0.70%** vs 로그정규 **7.76%** / 실제 거래 상한 초과 **212행**, 분산 **−17.21%**, 중앙값 동일 | [`iqr_limits`](https://github.com/ntt65/A1_1/blob/main/utils/analytics.py#L117) · [`clip_outliers`](https://github.com/ntt65/A1_1/blob/main/src/pipeline.py#L156) |
+| **9–12 · 책임·축·설정·근거** | `NB_FEATURES`, `NB_CLEAN`, `NB_RFM` | 이미지 `N` 보존 & `(H,W,C)` 축약(`axis=(1,2,3)`), 대치·IQR은 **EDA 사본**, RFM은 **원금액** | [`extract_image_features`](https://github.com/ntt65/A1_1/blob/main/src/pipeline.py#L218) · [a1_1_detailed_plan.md](https://github.com/ntt65/A1_1/blob/main/docs/a1_1_detailed_plan.md) |
+| **13 · IQR 필요성·한계** | `NB_CLEAN` (`a32f822f`) | 이론 경계 밖: 정규 **0.70%** vs 로그정규 **7.76%** / 실제 거래 상한 초과 **212행**, 분산 **−17.21%**, 중앙값 동일 | [`iqr_limits`](https://github.com/ntt65/A1_1/blob/main/utils/analytics.py#L117) · [`clip_outliers`](https://github.com/ntt65/A1_1/blob/main/src/pipeline.py#L185) |
 | **14–16 · 대치·점수·배치** | `NB_CLEAN`, `NB_FEATURES` | 이미지 평균 대치 전후 분산 **0.010424 → 0.010130**, RFM 동점 평균 순위 테스트, NumPy 배치 축 | [`impute_features`](https://github.com/ntt65/A1_1/blob/main/utils/analytics.py#L71) · [`prepare_image`](https://github.com/ntt65/A1_1/blob/main/utils/image_features.py#L11) |
 | **17 · 대규모 이미지 병목** | `NB_FEATURES` (`923b9a03`) | 200장 계측에서 **읽기+디코딩 약 85%** → 상품 피처 캐시·제한 병렬 로드·유한 대기열 설계 | [`profile_jpeg_stages`](https://github.com/ntt65/A1_1/blob/main/utils/image_features.py#L144) |
 | **18–19 · 사업·예측 확장** | 인사이트·예측 셀 | 30일 대조 실험 가설 표, 기준시점 `T` 이전 피처와 미래 30일 라벨 분리(데이터 누수 방지) | [`write_insights`](https://github.com/ntt65/A1_1/blob/main/utils/reporting.py#L73) · [a1_1_evaluation_qa.md](https://github.com/ntt65/A1_1/blob/main/docs/a1_1_evaluation_qa.md) |
 
 #### 발표자가 반드시 짚어야 할 3가지 핵심 원칙
-1. **원본 보존과 EDA 사본 분리:** 결측 대치([`handle_missing_values`](https://github.com/ntt65/A1_1/blob/main/src/pipeline.py#L129) → [`impute_features`](https://github.com/ntt65/A1_1/blob/main/utils/analytics.py#L71))와 IQR 클리핑([`clip_outliers`](https://github.com/ntt65/A1_1/blob/main/src/pipeline.py#L156))은 **EDA 사본**에만 적용하고, RFM([`calculate_rfm`](https://github.com/ntt65/A1_1/blob/main/src/pipeline.py#L162))·월별 매출 합계([`monthly_amount`](https://github.com/ntt65/A1_1/blob/main/utils/reporting.py#L19), `202.212746`)에는 **유효 거래 원금액**을 그대로 사용합니다.
-2. **분석 단위 혼동 금지:** 상품 단위(`image_mean`–`image_std`, **200쌍**, [`extract_product_image_features`](https://github.com/ntt65/A1_1/blob/main/utils/image_features.py#L64))와 고객 단위(`Frequency`–`Monetary`, **1,000쌍**, [`pair_correlation`](https://github.com/ntt65/A1_1/blob/main/utils/reporting.py#L8)), 거래 행 단위(**8,084행**, [`join_products`](https://github.com/ntt65/A1_1/blob/main/src/pipeline.py#L71))를 명확히 구분해 설명합니다.
+1. **원본 보존과 EDA 사본 분리:** 결측 대치([`handle_missing_values`](https://github.com/ntt65/A1_1/blob/main/src/pipeline.py#L158) → [`impute_features`](https://github.com/ntt65/A1_1/blob/main/utils/analytics.py#L71))와 IQR 클리핑([`clip_outliers`](https://github.com/ntt65/A1_1/blob/main/src/pipeline.py#L185))은 **EDA 사본**에만 적용하고, RFM([`calculate_rfm`](https://github.com/ntt65/A1_1/blob/main/src/pipeline.py#L191))·월별 매출 합계([`monthly_amount`](https://github.com/ntt65/A1_1/blob/main/utils/reporting.py#L19), `202.212746`)에는 **유효 거래 원금액**을 그대로 사용합니다.
+2. **분석 단위 혼동 금지:** 상품 단위(`image_mean`–`image_std`, **200쌍**, [`extract_product_image_features`](https://github.com/ntt65/A1_1/blob/main/utils/image_features.py#L64))와 고객 단위(`Frequency`–`Monetary`, **1,000쌍**, [`pair_correlation`](https://github.com/ntt65/A1_1/blob/main/utils/reporting.py#L8)), 거래 행 단위(**8,084행**, [`join_products`](https://github.com/ntt65/A1_1/blob/main/src/pipeline.py#L54))를 명확히 구분해 설명합니다.
 3. **관찰 한계 명시:** 이미지는 표본 200장만 관측했고(`image_status == "ok"`), `New`·`Churned`([`calculate_customer_rfm`](https://github.com/ntt65/A1_1/blob/main/utils/analytics.py#L128))는 기간 내 구매 패턴 분류일 뿐 실제 가입·이탈 확정이 아니며, 상관계수는 인과가 아닙니다.
 * **보충 · 왜 노트북 안에 클래스를 안 짜고 `src/pipeline.py`와 `utils/`로 나눴을까?**
   * 노트북에 계산 코드를 다 적으면 다른 데이터로 재실행하거나 단위 테스트([`tests/`](https://github.com/ntt65/A1_1/tree/main/tests))를 돌리기 어렵습니다. 그래서 **상태 관리**는 [`DataAnalyzer`](https://github.com/ntt65/A1_1/blob/main/src/pipeline.py#L20)가, **순수 계산 함수**는 `utils/`가, **실행·해석**은 [analysis_report.ipynb](https://github.com/ntt65/A1_1/blob/main/notebooks/analysis_report.ipynb)가 맡도록 책임을 분리했습니다.
@@ -92,20 +92,20 @@
 
 #### 1) 입력 데이터와 자료형을 지키는 이유
 * **분석 설정 확인:** `notebooks/analysis_report.ipynb` 상단 설정 셀의 `SETTINGS`는 기간·시드·채널과 분석에 사용할 값을 모아 둔 딕셔너리입니다. 실행을 시작할 때 기간·시드·채널을 `data/raw/hm/sample_manifest.json`의 추출 기록과 대조합니다. [설정 선언과 검사](../notebooks/analysis_report.ipynb?plain=1#L69)
-* **ID 열은 반드시 문자열(`string`):** `customer_id`, `article_id`, `sales_channel_id`를 숫자로 읽으면 `"0706016002"`의 앞자리 `0`이 사라져 이미지 경로 매칭이 깨집니다. 그래서 [`DataAnalyzer.load_data`](https://github.com/ntt65/A1_1/blob/main/src/pipeline.py#L36)에서 처음부터 `string`으로 읽고 공백을 제거합니다.
+* **ID 열은 반드시 문자열(`string`):** `customer_id`, `article_id`, `sales_channel_id`를 숫자로 읽으면 `"0706016002"`의 앞자리 `0`이 사라져 이미지 경로 매칭이 깨집니다. 그래서 [`DataAnalyzer.load_data`](https://github.com/ntt65/A1_1/blob/main/src/pipeline.py#L31)에서 처음부터 `string`으로 읽고 공백을 제거합니다.
 * **금액(`price`)은 원값 보존:** 통화나 환율을 임의로 추정해 곱하지 않고, 유효한 양수인지(`np.isfinite` & `> 0`)만 검사합니다.
 * **정제 순서(상호 배타적 집계):** [`clean_transactions`](https://github.com/ntt65/A1_1/blob/main/utils/analytics.py#L7)는 **고객 누락 → 날짜 오류 → (주문 모드 시 주문/취소 오류) → 금액 오류** 순서로 검사해, 한 행이 여러 사유로 중복 카운트되지 않도록 합니다. H&M에는 주문 ID가 없어 같은 날·같은 금액의 중복 구매 행도 정상 거래로 유지합니다.
 
 #### 2) 상품 조인과 이미지·텍스트 피처 규칙
-* **다대일 왼쪽 조인(`many_to_one`):** [`DataAnalyzer.join_products`](https://github.com/ntt65/A1_1/blob/main/src/pipeline.py#L71)는 상품 표의 null 키를 먼저 빼고, 중복 키나 열 충돌을 검사한 뒤, **조인 전후 거래 행 수(8,084행)와 총 금액 합계(202.212746)가 그대로 유지**되는지 검증합니다.
+* **다대일 왼쪽 조인(`many_to_one`):** [`DataAnalyzer.join_products`](https://github.com/ntt65/A1_1/blob/main/src/pipeline.py#L54)는 상품 표의 null 키를 먼저 빼고, 중복 키나 열 충돌을 검사한 뒤, **조인 전후 거래 행 수(8,084행)와 총 금액 합계(202.212746)가 그대로 유지**되는지 검증합니다.
 * **이미지 배치 축약 `(N, H, W, C)` → `axis=(1, 2, 3)`:** [`extract_product_image_features`](https://github.com/ntt65/A1_1/blob/main/utils/image_features.py#L64)는 상품별로 이미지를 한 번만 읽어 `32×32` RGB `float32`(`0~1`)로 맞춘 뒤, 최대 `batch_size=32`장씩 묶어 **배치 축 `0(N)`만 남기고 높이·너비·채널 축 `(1, 2, 3)`을 평균·표준편차(`ddof=0`)로 축약**합니다. 원본 이미지 배열을 8,084행 거래마다 복제하지 않고 요약 숫자만 매핑합니다.
 * **보충 · 텍스트 피처와 `ddof=0` vs `ddof=1` 차이:**
-  * [`extract_text_features`](https://github.com/ntt65/A1_1/blob/main/src/pipeline.py#L236)는 `prod_name` 원문은 보존하고 계산 시에만 결측을 `""`로 취급해 글자 수·단어 수를 구합니다(예: `"Blue cotton shirt"` → **17자·3단어**).
+  * [`extract_text_features`](https://github.com/ntt65/A1_1/blob/main/src/pipeline.py#L265)는 `prod_name` 원문은 보존하고 계산 시에만 결측을 `""`로 취급해 글자 수·단어 수를 구합니다(예: `"Blue cotton shirt"` → **17자·3단어**).
   * 이미지 한 장의 픽셀 표준편차는 픽셀 전체를 하나로 보는 **모표준편차(`ddof=0`, NumPy 기본)**를 쓰고, 거래금액 기술통계나 IQR 전후 분산은 표본을 비교하는 **표본표준편차/표본분산(`ddof=1`, Pandas 기본)**을 사용합니다.
 
 #### 3) 원본 보존 vs EDA 사본 분리 규칙
-* **결측 대치:** [`handle_missing_values`](https://github.com/ntt65/A1_1/blob/main/src/pipeline.py#L129)(호환 별칭 [`handle_missing`](https://github.com/ntt65/A1_1/blob/main/src/pipeline.py#L141)) → [`impute_features`](https://github.com/ntt65/A1_1/blob/main/utils/analytics.py#L71)는 별도 `imputer`의 **EDA 사본**에만 적용합니다. `not_sampled`(4,496개)와 기존 관측값(200개)은 건드리지 않고, 누락 9건만 `product_type_name` 그룹 평균 → 전체 평균 순으로 채웁니다.
-* **IQR 이상치 보정:** [`detect_outliers`](https://github.com/ntt65/A1_1/blob/main/src/pipeline.py#L145)와 [`clip_outliers`](https://github.com/ntt65/A1_1/blob/main/src/pipeline.py#L156) → [`iqr_limits`](https://github.com/ntt65/A1_1/blob/main/utils/analytics.py#L117)는 `Q1 − 1.5×IQR`, `Q3 + 1.5×IQR` 경계 밖 **212행**을 찾아 보정된 별도 `Series`만 반환하므로, `analyzer.df["price"]` 원금액은 그대로 보존됩니다.
+* **결측 대치:** [`handle_missing_values`](https://github.com/ntt65/A1_1/blob/main/src/pipeline.py#L158)(호환 별칭 [`handle_missing`](https://github.com/ntt65/A1_1/blob/main/src/pipeline.py#L170)) → [`impute_features`](https://github.com/ntt65/A1_1/blob/main/utils/analytics.py#L71)는 별도 `imputer`의 **EDA 사본**에만 적용합니다. `not_sampled`(4,496개)와 기존 관측값(200개)은 건드리지 않고, 누락 9건만 `product_type_name` 그룹 평균 → 전체 평균 순으로 채웁니다.
+* **IQR 이상치 보정:** [`detect_outliers`](https://github.com/ntt65/A1_1/blob/main/src/pipeline.py#L174)와 [`clip_outliers`](https://github.com/ntt65/A1_1/blob/main/src/pipeline.py#L185) → [`iqr_limits`](https://github.com/ntt65/A1_1/blob/main/utils/analytics.py#L117)는 `Q1 − 1.5×IQR`, `Q3 + 1.5×IQR` 경계 밖 **212행**을 찾아 보정된 별도 `Series`만 반환하므로, `analyzer.df["price"]` 원금액은 그대로 보존됩니다.
 
 #### 4) RFM 점수 및 세그먼트 계산 규칙
 * **지표 정의([`calculate_customer_rfm`](https://github.com/ntt65/A1_1/blob/main/utils/analytics.py#L128)):** 기준일(`2020-08-31`) 기준 **R** = `기준일 − 최종 구매일`(당일 구매=0), **F** = 고유 구매일 수, **M** = 유효 원금액 합계.
@@ -123,13 +123,13 @@
 * **실행 규모:** 유효 거래 **8,084행**, 고객 **1,000명**, 상품 **4,705개**, 조인 후 **9열**. 이미지 읽기 성공(`ok`) **200개**, 표본 미포함(`not_sampled`) **4,496개**, 원본 누락(`missing`) **9개**.
 * **픽셀 버퍼 크기(`N×H×W×C×dtype`):** 실제 최대 배치 `(5, 32, 32, 3)` `float32`는 **61,440 B(60 KiB)**, 32장 상한은 **384 KiB**입니다. 반면 `1024×1024` RGB `float64`는 1장에 **24 MiB**로 크기·자료형에 따라 메모리가 급증합니다([`prepare_image`](https://github.com/ntt65/A1_1/blob/main/utils/image_features.py#L11)).
 
-#### 2) 기술통계와 상관관계 2쌍 ([`summarize`](https://github.com/ntt65/A1_1/blob/main/src/pipeline.py#L177) · [`pair_correlation`](https://github.com/ntt65/A1_1/blob/main/utils/reporting.py#L8))
+#### 2) 기술통계와 상관관계 2쌍 ([`summarize`](https://github.com/ntt65/A1_1/blob/main/src/pipeline.py#L206) · [`pair_correlation`](https://github.com/ntt65/A1_1/blob/main/utils/reporting.py#L8))
 * **거래금액(`price`) 분포:** 평균 **0.025014** > 중앙값 **0.022017** (표준편차 **0.014912**, Q1 **0.015237**, Q3 **0.033881**). 평균이 중앙값보다 큰 오른쪽 꼬리 분포이므로 평균 하나만으로 대표하지 않습니다.
 * **상관관계 2쌍 (분석 단위 분리 & 인과 금지):**
   * **상품 단위 (`image_mean`–`image_std`, 200쌍):** `r = -0.9435` → 밝은 배경 등 평균이 높은 이미지에서 픽셀 퍼짐이 낮아지는 경향(대치 전 원래 관측값만 사용; 대치 후 분산은 `0.010424 → 0.010130`으로 축소).
   * **고객 단위 (`Frequency`–`Monetary`, 1,000쌍):** `r = 0.6397` → 구매일이 많은 고객의 관측 금액 합계도 큰 경향(같은 거래에서 집계되는 구조 고려).
 
-#### 3) IQR의 통계적 필요성과 한계 ([`iqr_limits`](https://github.com/ntt65/A1_1/blob/main/utils/analytics.py#L117) · [`clip_outliers`](https://github.com/ntt65/A1_1/blob/main/src/pipeline.py#L156))
+#### 3) IQR의 통계적 필요성과 한계 ([`iqr_limits`](https://github.com/ntt65/A1_1/blob/main/utils/analytics.py#L117) · [`clip_outliers`](https://github.com/ntt65/A1_1/blob/main/src/pipeline.py#L185))
 * **왜 쓰는가?** `IQR = Q3 − Q1`은 가운데 50% 퍼짐이므로 극단값 몇 개가 아무리 커져도 평균·표준편차보다 흔들리지 않습니다.
 * **한계는 무엇인가?** 같은 `1.5×IQR` 규칙이라도 **표준정규분포**에서는 약 **0.70%**만 경계 밖이지만, 오른쪽 꼬리가 긴 **로그정규 예시 `exp(N(0,1))`**에서는 약 **7.76%**가 상한을 넘습니다. 즉, 긴 꼬리 분포에서는 오류가 아닌 **유효한 고액 거래**도 이상치로 표시될 수 있고, 서로 다른 가격대 상품군을 합치면 경계가 왜곡될 수 있습니다.
 * **실제 8,084행 결과:** 하한(**−0.012729**) 미만 **0행**, 상한(**0.061847**) 초과 **212행(2.62%)**, 왜도 **+1.554**. EDA 사본 보정 시 중앙값(**0.022017**)은 그대로이고 표본분산(`ddof=1`)은 **0.000222373 → 0.000184101(−17.21%)**로 줄었으며, 원금액 합계(**202.212746**)는 RFM에 보존했습니다.
@@ -178,11 +178,11 @@
 
 #### 3) 발표장 단골 질문 5선 (15초 답변 가이드)
 1. **Q. 왜 `handle_missing_values()`와 `handle_missing()` 두 개가 있나요?**
-   * A. 기존 API 호환성과 평가 호출명(`handle_missing`)을 모두 지원하기 위해 [`handle_missing()`](https://github.com/ntt65/A1_1/blob/main/src/pipeline.py#L141)이 내부적으로 [`handle_missing_values()`](https://github.com/ntt65/A1_1/blob/main/src/pipeline.py#L129)를 그대로 호출하도록 묶어 두었습니다.
+   * A. 기존 API 호환성과 평가 호출명(`handle_missing`)을 모두 지원하기 위해 [`handle_missing()`](https://github.com/ntt65/A1_1/blob/main/src/pipeline.py#L170)이 내부적으로 [`handle_missing_values()`](https://github.com/ntt65/A1_1/blob/main/src/pipeline.py#L158)를 그대로 호출하도록 묶어 두었습니다.
 2. **Q. 왜 표본에 없는 이미지 4,496개는 결측 대치를 안 했나요?**
    * A. 애초에 표본으로 뽑지 않은 이미지를 평균으로 채우면 사실과 다른 가짜 데이터가 대량 생성되므로, `eligible=False`(`not_sampled`)로 제외하고 누락 9건만 EDA 사본에서 대치했습니다([`NB_CLEAN`](https://github.com/ntt65/A1_1/blob/main/notebooks/analysis_report.ipynb)).
 3. **Q. 이상치 212행을 왜 삭제하지 않고 사본에만 clip했나요?**
-   * A. 긴 꼬리 분포에서는 정상적인 고액 구매도 `1.5×IQR` 밖으로 잡힐 수 있습니다. 원금액 합계(`202.212746`)를 지킨 채 RFM을 계산하고, 분포 비교 시각화에서만 [`clip_outliers()`](https://github.com/ntt65/A1_1/blob/main/src/pipeline.py#L156) 사본을 쓰기 위함입니다.
+   * A. 긴 꼬리 분포에서는 정상적인 고액 구매도 `1.5×IQR` 밖으로 잡힐 수 있습니다. 원금액 합계(`202.212746`)를 지킨 채 RFM을 계산하고, 분포 비교 시각화에서만 [`clip_outliers()`](https://github.com/ntt65/A1_1/blob/main/src/pipeline.py#L185) 사본을 쓰기 위함입니다.
 4. **Q. 이미지 처리 속도를 높이려면 무엇을 고쳐야 하나요?**
    * A. 실제 계측에서 전체의 **84.9%**가 파일 읽기+JPEG 디코딩([`profile_jpeg_stages`](https://github.com/ntt65/A1_1/blob/main/utils/image_features.py#L144) 기준 디코딩 `124.32 ms`)이었으므로, 상품 ID 기준 **피처 캐시 + 제한된 병렬 워커 + 유한 대기열**이 핵심 개선책입니다.
 5. **Q. 만약 예측 모델을 만든다면 어떻게 데이터 누수를 막나요?**

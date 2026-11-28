@@ -57,15 +57,15 @@
 | --- | --- | --- | --- | --- |
 | 1-1 | DataAnalyzer와 필수 메서드 4개 | 2. 최종 결과물, 4-2 | [pipeline.py](../src/pipeline.py#L20) | `NB_LOAD`~`NB_RFM` |
 | 1-2 | 노트북 전체 실행 | 2. 최종 결과물 | [run_checks.py](../utils/run_checks.py) | [실제 실행 확인 기록](#실제-실행-확인-기록) |
-| 1-3 | 1,000행·8열·3종 타입 | 4-1 | [load_data·join_products](../src/pipeline.py#L36) | `NB_LOAD` |
+| 1-3 | 1,000행·8열·3종 타입 | 4-1 | [load_data·join_products](../src/pipeline.py#L31) | `NB_LOAD` |
 | 1-4 | 이미지 Mean/Std·텍스트 피처 열 | 4-3 | [image_features.py](../utils/image_features.py#L64) | `NB_FEATURES` |
-| 1-5 | 이상치 전후 분포 시각화 | 4-4, 4-6 | [clip_outliers](../src/pipeline.py#L156) | [IQR 절](../README.md#iqr의-통계적-필요성과-한계) |
+| 1-5 | 이상치 전후 분포 시각화 | 4-4, 4-6 | [clip_outliers](../src/pipeline.py#L185) | [IQR 절](../README.md#iqr의-통계적-필요성과-한계) |
 | 1-6 | 6종 차트·제목·축 | 4-6 | [make_figures](../utils/reporting.py#L35) | [필수 시각화 6종](../README.md#필수-시각화-6종) |
-| 1-7 | 기술통계·상관 2쌍·해석 | 4-5 | [summarize](../src/pipeline.py#L177) · [pair_correlation](../utils/reporting.py#L8) | [실제 실행 결과와 기술통계](../README.md#실제-실행-결과와-기술통계) |
+| 1-7 | 기술통계·상관 2쌍·해석 | 4-5 | [summarize](../src/pipeline.py#L206) · [pair_correlation](../utils/reporting.py#L8) | [실제 실행 결과와 기술통계](../README.md#실제-실행-결과와-기술통계) |
 | 1-8 | RFM 4그룹·인사이트 3개 | 4-7 | [calculate_customer_rfm](../utils/analytics.py#L128) | [비즈니스 인사이트](../README.md#비즈니스-인사이트) |
 | 2-1 | 메서드 분리 이유와 책임 | 4-2 | [pipeline.py](../src/pipeline.py#L20) | [분석 흐름과 원본 보존](../README.md#분석-흐름과-원본-보존) |
 | 2-2 | for 대신 NumPy 연산 지목 | 4-3 | [평균·표준편차 계산](../utils/image_features.py#L128) | `NB_FEATURES` |
-| 2-3 | 파라미터를 인자로 받은 이유 | 4-2 | [detect_outliers](../src/pipeline.py#L145) · [calculate_rfm](../src/pipeline.py#L162) | [입력과 계산 기준](../README.md#입력과-계산-기준) |
+| 2-3 | 파라미터를 인자로 받은 이유 | 4-2 | [detect_outliers](../src/pipeline.py#L174) · [calculate_rfm](../src/pipeline.py#L191) | [입력과 계산 기준](../README.md#입력과-계산-기준) |
 | 2-4 | 단계별 마크다운·의사결정 기록 | 2. 최종 결과물 | [분석 노트북](../notebooks/analysis_report.ipynb) | `NB_FEATURES`·`NB_CLEAN`·`NB_STATS` 설명 셀 |
 | 3-1 | IQR 필요성과 한계 | 4-4 | [iqr_limits](../utils/analytics.py#L117) | [Q&A 3-1](#3-1) |
 | 3-2 | 그룹 평균 대치의 이유와 위험 | 4-4 | [impute_features](../utils/analytics.py#L71) | `NB_CLEAN` |
@@ -73,7 +73,7 @@
 | 3-4 | 벡터화가 빠른 이유 | 4-3 (과제 목표) | [배치 축 연산](../utils/image_features.py#L128) | `NB_FEATURES` stride 출력 |
 | 4-1 | 100만 명·1024² 병목 | 없음 (확장) | [순차 이미지 경로](../utils/image_features.py#L96) | [병목과 개선 설계](#대규모-이미지-처리의-병목과-개선-설계) |
 | 4-2 | 첫 캠페인 세그먼트·리스크 | 4-7 | [write_insights](../utils/reporting.py#L73) | [1. VIP 유지 실험](../README.md#1-vip-유지-실험) |
-| 4-3 | ML 예측 확장 | 없음 (확장) | [calculate_rfm](../src/pipeline.py#L162) | [평가 Q&A 4-3](#4-3) |
+| 4-3 | ML 예측 확장 | 없음 (확장) | [calculate_rfm](../src/pipeline.py#L191) | [평가 Q&A 4-3](#4-3) |
 | 5 | 보너스 3종 | 5-1~5-3 | [bonus.py](../utils/bonus.py) | [보너스 3개 실제 구현 결과](../README.md#보너스-3개-실제-구현-결과) |
 
 ### 실제 실행 확인 기록
@@ -119,7 +119,7 @@ Original stdout is private. No notebook rows or identifiers are copied here.
 | [`notebooks/analysis_report.ipynb`의 `SETTINGS`](../notebooks/analysis_report.ipynb?plain=1#L69) · `iqr_threshold` | `1.5` | 이상치 경계에 쓰는 IQR 배수다. 1.5~3에서 시작해 경계와 표시 건수를 비교한다. RFM은 원금액을 사용한다. |
 | [`notebooks/analysis_report.ipynb`의 `NB_FEATURES` 호출](../notebooks/analysis_report.ipynb?plain=1#L1036) · `histogram_bins` | `8` | 픽셀 밝기를 나눌 구간 수다. 8~16에서 시작하고, 사진 간 비교에서는 구간 수와 이미지 크기를 맞춘다. |
 | `data/raw/hm/sample_manifest.json` · `reference_date` | `2020-08-31` | 마지막 구매 후 경과일을 셀 기준일이다. [노트북의 `NB_RFM`에서 기준일 전달](../notebooks/analysis_report.ipynb?plain=1#L1491) |
-| [`src/pipeline.py`의 `DataAnalyzer.calculate_rfm()`](../src/pipeline.py#L162-L163) · `frequency_unit` | `purchase_day` | `NB_RFM` 호출에서 생략해 기본값을 사용한다. 주문 ID가 있는 입력은 `order` 모드와 주문 ID 열(`order_col`)을 지정할 수 있다. |
+| [`src/pipeline.py`의 `DataAnalyzer.calculate_rfm()`](../src/pipeline.py#L191-L192) · `frequency_unit` | `purchase_day` | `NB_RFM` 호출에서 생략해 기본값을 사용한다. 주문 ID가 있는 입력은 `order` 모드와 주문 ID 열(`order_col`)을 지정할 수 있다. |
 
 
 ### 네이토 최종 평가 원문
@@ -571,7 +571,7 @@ README.md > 'Churned(R≤2) → Potential' ; docs/results/analysis_aggregates.js
 
 **실제 결과:** 결측 대치는 이미지 피처 표의 사본을 별도 인스턴스 `imputer`에 넣어 처리하고, 이미지 표본에 포함되지 않은 상품은 채우지 않습니다. 이상치 탐지는 노트북이 `analyzer.clip_outliers("price", ...)`를 부르면 그 안에서 `detect_outliers()`가 실행됩니다. RFM은 고객 1,000명 각각이 한 번씩 집계됐는지, 그룹이 4개 이상인지 노트북에서 확인합니다.
 
-평가 호환 메서드 `handle_missing()`는 `handle_missing_values()`에 인자를 그대로 전달하며 반환값과 대치 기록도 같습니다. [호환 메서드](../src/pipeline.py#L141) · [회귀 테스트](../tests/test_analytics.py)
+평가 호환 메서드 `handle_missing()`는 `handle_missing_values()`에 인자를 그대로 전달하며 반환값과 대치 기록도 같습니다. [호환 메서드](../src/pipeline.py#L170) · [회귀 테스트](../tests/test_analytics.py)
 
 **왜 이렇게:** 단계마다 메서드를 나누면, 문제가 생겼을 때 어느 단계(읽기·정제·집계)에서 생겼는지 바로 찾을 수 있습니다. 메서드별 분리 이유는 2-1에서 더 설명합니다.
 
@@ -625,7 +625,7 @@ README.md > 'Churned(R≤2) → Potential' ; docs/results/analysis_aggregates.js
 
 **왜 이렇게:** 이미지는 거래마다 붙이지 않고 **상품 단위로 한 번만** 처리한 뒤 숫자 피처만 거래에 연결합니다. 같은 상품을 여러 번 산 거래마다 사진 배열을 복사하면 메모리만 낭비되기 때문입니다. ID는 앞자리 0이 사라지지 않게 문자열로 다룹니다.
 
-**보여줄 곳:** [조인 구현](../src/pipeline.py#L71) · [최소 크기 검사](../notebooks/analysis_report.ipynb#L693) · [행·열 요약 · In [2]](../notebooks/analysis_report.ipynb#L587) · [거래 구조와 dtype · In [2]](../notebooks/analysis_report.ipynb#L238) · [이미지 배열 정보 · In [3]](../notebooks/analysis_report.ipynb#L903)
+**보여줄 곳:** [조인 구현](../src/pipeline.py#L54) · [최소 크기 검사](../notebooks/analysis_report.ipynb#L693) · [행·열 요약 · In [2]](../notebooks/analysis_report.ipynb#L587) · [거래 구조와 dtype · In [2]](../notebooks/analysis_report.ipynb#L238) · [이미지 배열 정보 · In [3]](../notebooks/analysis_report.ipynb#L903)
 
 **더 알아보기:** [표와 자료형](tech_study.md#2-표와-자료형) · [분석 단위와 조인](tech_study.md#3-분석-단위와-조인)
 
@@ -648,7 +648,7 @@ README.md > 'Churned(R≤2) → Potential' ; docs/results/analysis_aggregates.js
 
 **왜 이렇게:** 표준편차는 `ddof=0`(모집단 표준편차)으로 계산합니다. 한 이미지의 픽셀 전체가 표본이 아니라 그 이미지 자체이기 때문입니다. 위 예에서 0.5가 나오는 것도 `ddof=0` 기준입니다.
 
-**보여줄 곳:** [이미지 피처 추출](../utils/image_features.py#L64) · [텍스트 피처 구현](../src/pipeline.py#L236) · [이미지 상태 출력 · In [3]](../notebooks/analysis_report.ipynb#L771) · [네 파생 열의 요약표 · In [3]](../notebooks/analysis_report.ipynb#L817)
+**보여줄 곳:** [이미지 피처 추출](../utils/image_features.py#L64) · [텍스트 피처 구현](../src/pipeline.py#L265) · [이미지 상태 출력 · In [3]](../notebooks/analysis_report.ipynb#L771) · [네 파생 열의 요약표 · In [3]](../notebooks/analysis_report.ipynb#L817)
 
 **더 알아보기:** [이미지와 텍스트 피처](tech_study.md#5-이미지와-텍스트-피처)
 
@@ -668,7 +668,7 @@ README.md > 'Churned(R≤2) → Potential' ; docs/results/analysis_aggregates.js
 
 **왜 이렇게:** 비싼 거래도 실제로 일어난 구매일 수 있습니다. 원본 금액을 깎으면 고객별 구매액(RFM)과 월별 매출이 틀려지므로, 보정은 그림 비교용 사본에만 하고 원본은 그대로 보존했습니다. IQR을 고른 이유와 한계는 3-1에서 설명합니다.
 
-**보여줄 곳:** [전후 박스플롯](results/figures/02_boxplot.png) · [보정 코드](../src/pipeline.py#L156) · [탐지 건수와 원금액 보존 · In [4]](../notebooks/analysis_report.ipynb#L1226) · [박스플롯 셀 출력 · In [7]](../notebooks/analysis_report.ipynb#L1788)
+**보여줄 곳:** [전후 박스플롯](results/figures/02_boxplot.png) · [보정 코드](../src/pipeline.py#L185) · [탐지 건수와 원금액 보존 · In [4]](../notebooks/analysis_report.ipynb#L1226) · [박스플롯 셀 출력 · In [7]](../notebooks/analysis_report.ipynb#L1788)
 
 **더 알아보기:** [IQR 기반 이상치 탐지](tech_study.md#사분위수quartile와-iqr-기반-이상치-탐지-및-클리핑)
 
@@ -729,7 +729,7 @@ README.md > 'Churned(R≤2) → Potential' ; docs/results/analysis_aggregates.js
 
 **왜 이렇게:** 상관 2쌍은 분석 단위가 다릅니다. 상품 피처는 상품 단위로, RFM은 고객 단위로 계산해야 숫자가 섞이지 않습니다. 상관은 원인을 말해 주지 않으므로 "함께 움직인다"까지만 해석합니다.
 
-**보여줄 곳:** [기술통계 메서드](../src/pipeline.py#L177) · [통계량 출력 · In [6]](../notebooks/analysis_report.ipynb#L1557) · [유효 관측 쌍의 상관 계산](../utils/reporting.py#L8) · [이미지 상관 결과 · In [6]](../notebooks/analysis_report.ipynb#L1648) · [고객 상관 결과 · In [6]](../notebooks/analysis_report.ipynb#L1664)
+**보여줄 곳:** [기술통계 메서드](../src/pipeline.py#L206) · [통계량 출력 · In [6]](../notebooks/analysis_report.ipynb#L1557) · [유효 관측 쌍의 상관 계산](../utils/reporting.py#L8) · [이미지 상관 결과 · In [6]](../notebooks/analysis_report.ipynb#L1648) · [고객 상관 결과 · In [6]](../notebooks/analysis_report.ipynb#L1664)
 
 **더 알아보기:** [통계·이상치·상관](tech_study.md#7-통계이상치상관)
 
@@ -799,7 +799,7 @@ README의 인사이트 3개는 VIP 유지, New의 다음 구매 유도, Churned�
 
 **왜 이렇게:** 클래스는 상태(표와 감사 기록)를 관리하고, 상태가 필요 없는 계산(IQR 경계, RFM 점수 등)은 `utils/`의 함수로 뺐습니다. 그래서 계산 함수는 노트북이나 테스트에서도 그대로 다시 쓸 수 있습니다.
 
-**보여줄 곳:** [로드 메서드](../src/pipeline.py#L36) · [조인 메서드](../src/pipeline.py#L71) · [정제 메서드](../src/pipeline.py#L129) · [이미지 피처 메서드](../src/pipeline.py#L189) · [RFM 메서드](../src/pipeline.py#L162) · [거래 표 구조 · In [2]](../notebooks/analysis_report.ipynb#L238) · [대치 결과 · In [4]](../notebooks/analysis_report.ipynb#L1142) · [고객 그룹 표 · In [5]](../notebooks/analysis_report.ipynb#L1398)
+**보여줄 곳:** [로드 메서드](../src/pipeline.py#L31) · [조인 메서드](../src/pipeline.py#L54) · [정제 메서드](../src/pipeline.py#L158) · [이미지 피처 메서드](../src/pipeline.py#L218) · [RFM 메서드](../src/pipeline.py#L191) · [거래 표 구조 · In [2]](../notebooks/analysis_report.ipynb#L238) · [대치 결과 · In [4]](../notebooks/analysis_report.ipynb#L1142) · [고객 그룹 표 · In [5]](../notebooks/analysis_report.ipynb#L1398)
 
 **더 알아보기:** [Python·OOP](tech_study.md#12-pythonoop라이브러리와-실행)
 
@@ -846,7 +846,7 @@ README의 인사이트 3개는 VIP 유지, New의 다음 구매 유도, Churned�
 
 **왜 이렇게:** H&M 표본에는 주문 ID가 없어서 F를 "구매한 날 수"로 셉니다. 주문 ID가 있는 데이터라면 `frequency_unit="order"`와 주문 ID 열 `order_col`을 전달해 주문 수로 셀 수 있습니다.
 
-**보여줄 곳:** [이상치 임계값 인자](../src/pipeline.py#L145) · [대치 전략 인자](../src/pipeline.py#L129) · [기준일·빈도 인자](../src/pipeline.py#L162) · [노트북 대치 인자](../notebooks/analysis_report.ipynb#L1314) · [노트북 기준일 전달](../notebooks/analysis_report.ipynb#L1491) · [탐지 결과 · In [4]](../notebooks/analysis_report.ipynb#L1226) · [대치 결과 · In [4]](../notebooks/analysis_report.ipynb#L1142) · [RFM 결과 · In [5]](../notebooks/analysis_report.ipynb#L1398)
+**보여줄 곳:** [이상치 임계값 인자](../src/pipeline.py#L174) · [대치 전략 인자](../src/pipeline.py#L158) · [기준일·빈도 인자](../src/pipeline.py#L191) · [노트북 대치 인자](../notebooks/analysis_report.ipynb#L1314) · [노트북 기준일 전달](../notebooks/analysis_report.ipynb#L1491) · [탐지 결과 · In [4]](../notebooks/analysis_report.ipynb#L1226) · [대치 결과 · In [4]](../notebooks/analysis_report.ipynb#L1142) · [RFM 결과 · In [5]](../notebooks/analysis_report.ipynb#L1398)
 
 **더 알아보기:** [Python·OOP](tech_study.md#12-pythonoop라이브러리와-실행)
 
@@ -904,7 +904,7 @@ README의 인사이트 3개는 VIP 유지, New의 다음 구매 유도, Churned�
 
 **왜 이렇게:** 그래서 걸린 212건을 지우지 않고 "검토 대상"으로 표시만 하고, 원래 금액은 RFM에 그대로 썼습니다(1-5). 다른 한계도 있습니다. 가격대가 다른 상품군을 한데 섞으면 전체 경계가 각 상품군을 제대로 반영하지 못하고, 값이 거의 같아 IQR이 0이면 경계가 한 점으로 좁아집니다.
 
-**보여줄 곳:** [IQR 경계 계산](../utils/analytics.py#L117) · [경계 밖 마스크 구현](../src/pipeline.py#L145) · [H&M 표본의 IQR 결과](../README.md#iqr의-통계적-필요성과-한계) · [전후 통계표 · In [4]](../notebooks/analysis_report.ipynb#L1276) · [같은 축의 전후 박스플롯](results/figures/02_boxplot.png)
+**보여줄 곳:** [IQR 경계 계산](../utils/analytics.py#L117) · [경계 밖 마스크 구현](../src/pipeline.py#L174) · [H&M 표본의 IQR 결과](../README.md#iqr의-통계적-필요성과-한계) · [전후 통계표 · In [4]](../notebooks/analysis_report.ipynb#L1276) · [같은 축의 전후 박스플롯](results/figures/02_boxplot.png)
 
 **더 알아보기:** [IQR 기반 이상치 탐지](tech_study.md#사분위수quartile와-iqr-기반-이상치-탐지-및-클리핑) · [통계·이상치·상관](tech_study.md#7-통계이상치상관)
 
@@ -1095,7 +1095,7 @@ VIP의 Monetary 점수 3 이상은 평균 순위 비율이 0.50보다 큰 고객
 
 **왜 이렇게:** 학습·평가는 기준시점 순서로 나눕니다(과거로 학습, 이후로 평가). 30일을 끝까지 관측한 고객만 쓰고, 결측 대치 기준도 학습 구간 데이터로만 정합니다. 그래야 실제로 미래를 예측하는 상황과 같아집니다.
 
-**보여줄 곳:** [RFM 구현](../src/pipeline.py#L162) · [RFM 결과 · In [5]](../notebooks/analysis_report.ipynb#L1398) · [상품 피처 결과 · In [3]](../notebooks/analysis_report.ipynb#L817) · [예측 시점 분리](../notebooks/analysis_report.ipynb?plain=1#L2195)
+**보여줄 곳:** [RFM 구현](../src/pipeline.py#L191) · [RFM 결과 · In [5]](../notebooks/analysis_report.ipynb#L1398) · [상품 피처 결과 · In [3]](../notebooks/analysis_report.ipynb#L817) · [예측 시점 분리](../notebooks/analysis_report.ipynb?plain=1#L2195)
 
 **더 알아보기:** [보너스·예측 확장 용어](tech_study.md#14-선택-보너스예측-확장-용어)
 

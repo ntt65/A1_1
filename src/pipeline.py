@@ -20,18 +20,13 @@ from utils.analytics import clean_transactions, impute_features, iqr_limits, cal
 class DataAnalyzer:
     """CSV 경로를 받아 거래·상품 표와 감사 기록을 관리하고 메서드별 분석 결과를 반환한다."""
 
+    _TRANSACTION_ID_COLUMNS = ("customer_id", "article_id", "sales_channel_id")
+
     def __init__(self, data_path: str):
         """입력 CSV 경로로 빈 분석 상태를 초기화한다. 반환값은 없고 파일은 읽지 않는다."""
         self.data_path = data_path	# 초기화 단계에서는 경로만 보관하고 실제 읽기는 지연한다.
         self.df: Optional[pd.DataFrame] = None	# 미로드 상태와 빈 분석 결과를 구분한다.
-        self.products: Optional[pd.DataFrame] = None	# 상품 단위 피처를 거래 빈도로 중복 계산하지 않도록 별도 표를 둔다.
-        self.product_key: Optional[str] = None
-        self.join_summary: dict = {}	# 행 수·금액 보존과 미매칭의 근거를 후속 단계에 전달한다.
-        self.image_batch_info: dict = {}
-        self.transaction_audit: dict = {}
-        self.missing_audit: dict = {}
-        self.outlier_audit: dict = {}
-        self.rfm_audit: dict = {}
+        self._reset_derived_state()
 
     def load_data(self, *, required_columns=(), date_columns=(), dtype=None) -> pd.DataFrame:
         """필수 열·날짜 열·자료형 설정으로 CSV를 읽어 self.df에 저장하고 반환한다.
@@ -41,31 +36,19 @@ class DataAnalyzer:
         날짜 변환 실패는 NaT로 남겨 후속 정제에서 집계한다. 성공하면 상품 표와
         기존 감사 상태를 초기화하며 파일은 변경하지 않고 실패 시 기존 상태를 유지한다.
         """
-        types = dict.fromkeys(("customer_id", "article_id", "sales_channel_id"), "string")	# 숫자처럼 보이는 식별자의 선행 0을 잃지 않게 한다.
+        types = dict.fromkeys(self._TRANSACTION_ID_COLUMNS, "string")	# 숫자처럼 보이는 식별자의 선행 0을 잃지 않게 한다.
         types.update(dtype or {})	# 다른 스키마의 자료형은 호출자가 명시적으로 덮어쓸 수 있다.
+
         try:
-            loaded = pd.read_csv(self.data_path, dtype=types)	# 검증이 끝나기 전에는 인스턴스의 기존 표를 바꾸지 않는다.
+            loaded = pd.read_csv(self.data_path, dtype=types)
         except pd.errors.EmptyDataError as error:
             raise ValueError(f"Empty CSV: {self.data_path}") from error
-        missing = set(required_columns).union(date_columns) - set(loaded.columns)	# 날짜 변환 대상도 실제로 존재해야 하므로 필수 열과 함께 검사한다.
-        if missing:
-            raise ValueError(f"Missing columns in {self.data_path}: {sorted(missing)}")
-        if loaded.empty:	# 열만 있고 행이 없는 파일도 분석 입력으로 거부한다.
-            raise ValueError(f"Empty CSV: {self.data_path}")
-        for column in ("customer_id", "article_id", "sales_channel_id"):
-            if column in loaded:
-                loaded[column] = loaded[column].astype("string").str.strip().replace("", pd.NA)	# 공백 키를 결측으로 통일해 조인과 유효성 판정 기준을 맞춘다.
-        for column in date_columns:
-            loaded[column] = pd.to_datetime(loaded[column], format="%Y-%m-%d", errors="coerce")	# 해석할 수 없는 날짜는 정제 감사에서 셀 수 있도록 NaT로 남긴다.
+
+        self._validate_loaded_csv(loaded, required_columns, date_columns)
+        self._normalize_loaded_columns(loaded, date_columns)
+
         self.df = loaded	# 모든 로드 검증을 통과한 뒤 새 분석 상태를 확정한다.
-        self.products = None	# 이전 데이터에 연결된 상품·감사 정보를 재사용하지 않게 초기화한다.
-        self.product_key = None
-        self.join_summary = {}
-        self.image_batch_info = {}
-        self.transaction_audit = {}
-        self.missing_audit = {}
-        self.outlier_audit = {}
-        self.rfm_audit = {}
+        self._reset_derived_state()
         return self.df
 
     def join_products(self, product_path: str, *, key="article_id", amount_col="price") -> pd.DataFrame:
@@ -74,6 +57,49 @@ class DataAnalyzer:
         빈 상품 키는 제외하고 중복 키와 겹치는 메타데이터 열은 오류로 알린다.
         거래 순서·행 수·금액을 보존하며 self.df·self.products·product_key와
         join_summary를 갱신한다. 입력 파일은 변경하지 않고 실패 시 기존 상태를 유지한다.
+        """
+        working, products, excluded_keys = self._prepare_product_join(product_path, key)
+        matched = working[key].isin(products[key])	# 미매칭 거래는 유지하고 별도로 집계한다.
+
+        joined = working.merge(products, on=key, how="left", sort=False, validate="many_to_one")
+
+        joined.index = self.df.index	# 원래 거래 인덱스로 후속 Series 정렬을 보존한다.
+        summary = self._validate_and_summarize_join(working, joined, matched, amount_col, excluded_keys)
+
+        self.join_summary = summary
+        self.df, self.products, self.product_key = joined, products, key
+        return self.df
+
+    def _validate_loaded_csv(self, loaded, required_columns, date_columns) -> None:
+        """읽은 표와 필수 열·날짜 열 목록을 확인한다. 누락 열이나 빈 표를 만나면 예외를 내며 표와 상태를 보존한다."""
+        missing = set(required_columns).union(date_columns) - set(loaded.columns)	# 날짜 변환 대상도 실제로 존재해야 하므로 필수 열과 함께 검사한다.
+        if missing:
+            raise ValueError(f"Missing columns in {self.data_path}: {sorted(missing)}")
+        if loaded.empty:	# 열만 있고 행이 없는 파일도 분석 입력으로 거부한다.
+            raise ValueError(f"Empty CSV: {self.data_path}")
+    def _normalize_loaded_columns(self, loaded, date_columns) -> None:
+        """읽은 표의 ID와 지정 날짜 열을 그 자리에서 정규화한다. 반환값과 분석 상태 변경은 없다."""
+        for column in self._TRANSACTION_ID_COLUMNS:
+            if column in loaded:
+                loaded[column] = loaded[column].astype("string").str.strip().replace("", pd.NA)	# 공백 키를 결측으로 통일해 조인과 유효성 판정 기준을 맞춘다.
+        for column in date_columns:
+            loaded[column] = pd.to_datetime(loaded[column], format="%Y-%m-%d", errors="coerce")	# 해석할 수 없는 날짜는 정제 감사에서 셀 수 있도록 NaT로 남긴다.
+
+    def _reset_derived_state(self) -> None:
+        """상품 표·키와 감사 기록을 초기화한다. 추가 입력과 반환값은 없으며 거래 표는 보존한다."""
+        self.products: Optional[pd.DataFrame] = None	# 상품 단위 피처를 거래 빈도로 중복 계산하지 않도록 별도 표를 둔다.
+        self.product_key: Optional[str] = None
+        self.join_summary: dict = {}
+        self.image_batch_info: dict = {}
+        self.transaction_audit: dict = {}
+        self.missing_audit: dict = {}
+        self.outlier_audit: dict = {}
+        self.rfm_audit: dict = {}
+
+    def _prepare_product_join(self, product_path, key) -> tuple[pd.DataFrame, pd.DataFrame, int]:
+        """상품 CSV 경로·조인 키로 거래 사본, 검증된 상품 표, 제외한 빈 상품 키 수를 반환한다.
+
+        상품 키 중복과 겹치는 열을 조인 전에 거부한다. 분석 상태와 입력 파일을 보존한다.
         """
         if self.df is None:	# 거래 표가 준비되지 않은 순서 오류를 즉시 알린다.
             raise ValueError("Data is not loaded. Call load_data() first.")
@@ -98,9 +124,14 @@ class DataAnalyzer:
             raise ValueError(f"Product columns already exist in transactions: {sorted(overlap)}")
         working = self.df.copy()
         working[key] = working[key].astype("string").str.strip().replace("", pd.NA)
-        matched = working[key].isin(products[key])	# 조인 여부를 별도로 집계해 누락 상품이 거래 삭제로 이어지지 않게 한다.
-        joined = working.merge(products, on=key, how="left", sort=False, validate="many_to_one")	# 왼쪽 거래를 보존하고 상품 키의 다대일 관계를 라이브러리에서도 검증한다.
-        joined.index = self.df.index	# 원래 거래 인덱스를 복원해 후속 Series 정렬과 연결을 유지한다.
+        return working, products, missing_keys
+
+    @staticmethod
+    def _validate_and_summarize_join(working, joined, matched, amount_col, excluded_keys) -> dict:
+        """조인 전후 표·매칭 여부·금액 열·제외 건수로 감사 요약을 반환한다.
+
+        행 수와 금액 합계를 확인하며 입력 표와 분석 상태는 보존한다.
+        """
         before = after = None
         if amount_col in working:
             before = float(pd.to_numeric(working[amount_col], errors="coerce").sum())
@@ -109,14 +140,12 @@ class DataAnalyzer:
                 raise ValueError("Product join changed the transaction amount sum.")
         if len(joined) != len(working):	# 조인 과정에서 거래 행이 늘거나 줄지 않았는지 독립적으로 확인한다.
             raise ValueError("Product join changed the transaction row count.")
-        self.join_summary = {
+        return {
             "rows_before": len(working), "rows_after": len(joined),
             "amount_before": before, "amount_after": after,
             "matched_rows": int(matched.sum()), "unmatched_rows": int((~matched).sum()),
-            "excluded_empty_product_keys": missing_keys,
+            "excluded_empty_product_keys": excluded_keys,
         }
-        self.df, self.products, self.product_key = joined, products, key	# 보존 검증이 끝난 결과만 인스턴스 상태에 반영한다.
-        return self.df
 
     def validate_transactions(self, customer_col="customer_id", date_col="t_dat", amount_col="price", **settings):
         """열 이름·정제 설정으로 유효 거래 표를 반환하고 self.df·transaction_audit를 갱신한다."""

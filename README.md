@@ -66,9 +66,9 @@ CSV는 쉼표로 열을 구분한 표 파일이다. 거래 표 `data/raw/hm/tran
 | [`notebooks/analysis_report.ipynb`의 `SETTINGS`](notebooks/analysis_report.ipynb?plain=1#L69) · `image_size` | `32` | 계산에 사용할 사진 크기를 32×32 픽셀로 맞춘다. |
 | [`notebooks/analysis_report.ipynb`의 `SETTINGS`](notebooks/analysis_report.ipynb?plain=1#L69) · `batch_size` | `32` | 한 번에 묶어 처리하는 상품 이미지의 최대 수다. |
 | [`notebooks/analysis_report.ipynb`의 `SETTINGS`](notebooks/analysis_report.ipynb?plain=1#L69) · `iqr_threshold` | `1.5` | 거래 금액의 이상치 경계를 정할 때 사분위수 범위(IQR)에 곱할 배수다. |
-| [`notebooks/analysis_report.ipynb`의 `NB_FEATURES` 호출](notebooks/analysis_report.ipynb?plain=1#L1036) · `histogram_bins` | `8` | 사진 속 픽셀의 밝기를 몇 구간으로 나눠 비율을 셀지 정한다. [이미지 함수의 인자](src/pipeline.py#L189-L191) |
+| [`notebooks/analysis_report.ipynb`의 `NB_FEATURES` 호출](notebooks/analysis_report.ipynb?plain=1#L1036) · `histogram_bins` | `8` | 사진 속 픽셀의 밝기를 몇 구간으로 나눠 비율을 셀지 정한다. [이미지 함수의 인자](src/pipeline.py#L218-L220) |
 | `data/raw/hm/sample_manifest.json` · `reference_date` | `2020-08-31` | 선택 기간·채널에서 고객 표본을 뽑기 전 마지막 유효 구매일이다. [노트북의 `NB_RFM`에서 기준일 전달](notebooks/analysis_report.ipynb?plain=1#L1491) |
-| [`src/pipeline.py`의 `DataAnalyzer.calculate_rfm()`](src/pipeline.py#L162-L163) · `frequency_unit` | `purchase_day` | `NB_RFM` 호출에서 이 인자를 생략하므로 기본값이 적용된다. 같은 날 여러 번 구매해도 구매일은 하루로 센다. |
+| [`src/pipeline.py`의 `DataAnalyzer.calculate_rfm()`](src/pipeline.py#L191-L192) · `frequency_unit` | `purchase_day` | `NB_RFM` 호출에서 이 인자를 생략하므로 기본값이 적용된다. 같은 날 여러 번 구매해도 구매일은 하루로 센다. |
 
 표본의 기간·시드·채널을 바꾸려면 [`notebooks/prepare_hm_sample.ipynb`의 추출 설정](notebooks/prepare_hm_sample.ipynb?plain=1#L43)을 바꿔 표본을 다시 만든 뒤, 분석 노트북의 `SETTINGS`를 새 추출 기록과 맞춘다.
 
@@ -649,33 +649,33 @@ SRC는 구현 코드를 뜻한다. 앞의 분석 흐름에서 원리를 확인�
 
 #### 과제 1. OOP 파이프라인 구축 & 멀티모달 피처 통합
 
-- **데이터 로드**: ID 문자열(`string`) 선행 `0` 보존 및 날짜 파싱 — [`DataAnalyzer.load_data`](src/pipeline.py#L36)
-- **거래 정제 (파이프라인)**: 유효 거래 필터링 및 `transaction_audit` 상태 갱신 — [`DataAnalyzer.validate_transactions`](src/pipeline.py#L121)
+- **데이터 로드**: ID 문자열(`string`) 선행 `0` 보존 및 날짜 파싱 — [`DataAnalyzer.load_data`](src/pipeline.py#L31)
+- **거래 정제 (파이프라인)**: 유효 거래 필터링 및 `transaction_audit` 상태 갱신 — [`DataAnalyzer.validate_transactions`](src/pipeline.py#L150)
 - **거래 정제 (공용 함수)**: 고객 누락·날짜 오류·주문·금액 오류 상호 배타 집계 — [`clean_transactions`](utils/analytics.py#L7)
-- **상품 다대일 조인**: 같은 상품을 산 여러 거래 행에 상품 정보 한 건을 연결하고, 거래 행 수와 금액 합계를 대조 — [`DataAnalyzer.join_products`](src/pipeline.py#L71)
-- **텍스트 피처 추출**: 상품명 원문 보존 및 글자 수·단어 수 파생 열 생성 — [`DataAnalyzer.extract_text_features`](src/pipeline.py#L236)
-- **이미지 피처 추출 (진입점)**: 인메모리 배열 또는 디스크 이미지 폴더 분기 처리 — [`DataAnalyzer.extract_image_features`](src/pipeline.py#L189)
-- **이미지 피처 매핑 (내부)**: 상품 단위 이미지 피처를 거래 표에 매핑 — [`DataAnalyzer._extract_image_files`](src/pipeline.py#L220)
+- **상품 다대일 조인**: 같은 상품을 산 여러 거래 행에 상품 정보 한 건을 연결하고, 거래 행 수와 금액 합계를 대조 — [`DataAnalyzer.join_products`](src/pipeline.py#L54)
+- **텍스트 피처 추출**: 상품명 원문 보존 및 글자 수·단어 수 파생 열 생성 — [`DataAnalyzer.extract_text_features`](src/pipeline.py#L265)
+- **이미지 피처 추출 (진입점)**: 인메모리 배열 또는 디스크 이미지 폴더 분기 처리 — [`DataAnalyzer.extract_image_features`](src/pipeline.py#L218)
+- **이미지 피처 매핑 (내부)**: 상품 단위 이미지 피처를 거래 표에 매핑 — [`DataAnalyzer._extract_image_files`](src/pipeline.py#L249)
 - **이미지 리사이즈·정규화**: 32×32 [RGB (Red-Green-Blue · 적녹청 색상 채널)](docs/tech_study.md#5-이미지와-텍스트-피처) `float32` (`0~1`) 변환 — [`prepare_image`](utils/image_features.py#L11)
 - **이미지 배치 통계 계산**: 상품 이미지를 한 번씩 읽고 여러 장을 묶어 이미지마다 평균과 표준편차 계산 — [`extract_product_image_features`](utils/image_features.py#L64)
 
 #### 과제 2. 탐색적 데이터 분석 (결측 대치 · IQR · 통계 · 시각화 6종)
 
-- **결측치 대치 (파이프라인)**: 분석용 사본에서 빠진 값을 채우고 결과를 `missing_audit`에 기록 — [`DataAnalyzer.handle_missing_values`](src/pipeline.py#L129)
+- **결측치 대치 (파이프라인)**: 분석용 사본에서 빠진 값을 채우고 결과를 `missing_audit`에 기록 — [`DataAnalyzer.handle_missing_values`](src/pipeline.py#L158)
 - **결측치 대치 (공용 함수)**: 같은 상품 유형(`product_type_name`)의 평균으로 채우고, 그룹 평균을 구할 수 없으면 전체 평균 사용 — [`impute_features`](utils/analytics.py#L71)
 - **이상치 경계 계산**: 금액 분포의 25% 지점(`Q1`)과 75% 지점(`Q3`)에서 `1.5×IQR`만큼 바깥에 하한과 상한을 설정 — [`iqr_limits`](utils/analytics.py#L117)
-- **이상치 탐지**: 원금액을 보존하고 거래마다 경계 밖인지 참·거짓으로 표시 — [`DataAnalyzer.detect_outliers`](src/pipeline.py#L145)
-- **이상치 보정**: 분포를 비교할 수 있도록 경계 밖 금액을 가장 가까운 경계값으로 바꾼 사본 반환 — [`DataAnalyzer.clip_outliers`](src/pipeline.py#L156)
-- **기술통계 요약**: 주요 수치 열 건수·평균·중앙값·표준편차·사분위수 요약 — [`DataAnalyzer.summarize`](src/pipeline.py#L177)
+- **이상치 탐지**: 원금액을 보존하고 거래마다 경계 밖인지 참·거짓으로 표시 — [`DataAnalyzer.detect_outliers`](src/pipeline.py#L174)
+- **이상치 보정**: 분포를 비교할 수 있도록 경계 밖 금액을 가장 가까운 경계값으로 바꾼 사본 반환 — [`DataAnalyzer.clip_outliers`](src/pipeline.py#L185)
+- **기술통계 요약**: 주요 수치 열 건수·평균·중앙값·표준편차·사분위수 요약 — [`DataAnalyzer.summarize`](src/pipeline.py#L206)
 - **상관관계 계산**: 상품·고객 분석 단위별 완전 관측 쌍 Pearson 상관 산출 — [`pair_correlation`](utils/reporting.py#L8)
 - **월별 매출 집계**: 관찰 기간 내 완전한 월별 원금액 합계 산출 — [`monthly_amount`](utils/reporting.py#L19)
 - **필수 차트 6종 생성**: 히스토그램·박스플롯·막대·히트맵·산점도·라인차트 생성 — [`make_figures`](utils/reporting.py#L35)
 
 #### 과제 3. RFM 고객 세분화 · 비즈니스 인사이트
 
-- **RFM 계산 (파이프라인)**: 원금액 기준 고객 RFM 호출 및 `rfm_audit` 기록 — [`DataAnalyzer.calculate_rfm`](src/pipeline.py#L162)
+- **RFM 계산 (파이프라인)**: 원금액 기준 고객 RFM 호출 및 `rfm_audit` 기록 — [`DataAnalyzer.calculate_rfm`](src/pipeline.py#L191)
 - **RFM 계산 (공용 함수)**: 평균 순위 기반 R·F·M 1~4점 및 세그먼트 분류(규칙 5개, 실제 관측 4개 · Potential 0명) — [`calculate_customer_rfm`](utils/analytics.py#L128)
-- **세그먼트 요약 (파이프라인)**: 고객 RFM 표 요약 정적 메서드 — [`DataAnalyzer.profile_segments`](src/pipeline.py#L184)
+- **세그먼트 요약 (파이프라인)**: 고객 RFM 표 요약 정적 메서드 — [`DataAnalyzer.profile_segments`](src/pipeline.py#L213)
 - **세그먼트 요약 (공용 함수)**: 그룹별 고객 수·비중·중앙값·금액 비중 집계 — [`segment_profile`](utils/analytics.py#L171)
 - **비즈니스 인사이트 작성**: `(근거)-(실행)-(검증)` 구조의 대조 실험 가설 3건 생성 — [`write_insights`](utils/reporting.py#L73)
 
