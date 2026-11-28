@@ -140,7 +140,7 @@ class DataAnalyzer:
 
     def handle_missing(self, strategy="group_mean", group_col=None, *, columns=None, eligible=None):
         """전략·그룹·열·대상 마스크를 대치 메서드로 위임해 표를 반환하고 동일한 상태를 갱신한다."""
-        return self.handle_missing_values(strategy, group_col, columns=columns, eligible=eligible)	# 호환 이름에서도 별도 계산을 만들지 않아 대치 정책이 갈라지지 않는다.
+        return self.handle_missing_values(strategy, group_col, columns=columns, eligible=eligible)	# 평가에서 참조하는 이름을 유지하고 실제 대치 처리는 기존 메서드에 맡긴다.
 
     def detect_outliers(self, column, threshold=1.5):
         """열·IQR 배수로 경계 밖 마스크를 반환한다. 원본 표는 보존하고 outlier_audit만 갱신한다."""
@@ -199,7 +199,7 @@ class DataAnalyzer:
         """
         if self.df is None:
             raise ValueError("Data is not loaded. Call load_data() first.")
-        if image_dir is not None:	# 파일 경로와 기존 배열 열 입력의 호출 방식을 함께 지원한다.
+        if image_dir is not None:	# H&M 표본 분석은 상품 이미지 파일을 배치로 읽는다.
             return self._extract_image_files(Path(image_dir), image_column, image_size, batch_size,
                                              advanced, histogram_bins)
         if advanced:	# 고급 피처의 전처리 계약은 파일 경로에서만 제공한다.
@@ -207,7 +207,7 @@ class DataAnalyzer:
         if image_column not in self.df.columns:
             raise ValueError(f"Column '{image_column}' not found in data.")
 
-        image_data = np.asarray(self.df[image_column].tolist(), dtype=float)	# 같은 모양의 배열을 모아 첫 축이 거래 관측을 나타내게 한다.
+        image_data = np.asarray(self.df[image_column].tolist(), dtype=float)	# 테스트·노트북 검산에 쓰는 배열 입력 경로다. 첫 축은 관측 행이다.
         if image_data.ndim < 2:
             raise ValueError("image_column must contain same-shaped array-like values.")
 
@@ -258,7 +258,7 @@ class DataAnalyzer:
         return self.df	# 텍스트 피처가 추가된 DataFrame 반환
 
 
-def main() -> None:
+def main() -> None:	# CSV 로드와 상품 조인을 터미널에서 점검하는 명령줄 진입점이다.
     """명령줄 CSV 경로를 읽어 로드·선택 조인을 실행하고 요약을 출력한다. 반환값과 파일 변경은 없다."""
     parser = argparse.ArgumentParser(description="Run e-commerce data analysis pipeline.")
     parser.add_argument("--data", required=True, help="Path to CSV data file")
