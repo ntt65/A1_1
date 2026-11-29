@@ -368,7 +368,7 @@ SRC: [utils/analytics.py](../utils/analytics.py)의 `calculate_customer_rfm`, `s
 | Kaggle Notebook | 허가된 원본을 원격 환경에서 처리하는 작업 공간. 필터링한 표본만 반출한다. |
 | API / CLI | 프로그램 또는 명령줄로 기능을 호출하는 방식. 인증·파일 단위·행 단위 기능을 구분한다. |
 | SQL·조건 필터 | 조건으로 행을 선택하는 방식. 이 프로젝트는 Kaggle 실행 환경에서 Pandas 청크 필터를 수행한다. |
-| Manifest / 추출 기록 | 출처·기간·채널·난수 시드·표본 수·제외 사유·기준일을 저장한 파일이다. 로컬 복원 경로는 `data/raw/hm/sample_manifest.json`이다. [notebooks/prepare_hm_sample.ipynb의 기록 생성 코드](../notebooks/prepare_hm_sample.ipynb?plain=1#L269) |
+| Manifest / 추출 기록 | 출처·기간·채널·난수 시드·표본 수·제외 사유·기준일을 저장한 파일이다. 로컬 복원 경로는 `data/raw/hm/sample_manifest.json`이다. [notebooks/prepare_hm_sample.ipynb의 기록 생성 코드](../notebooks/prepare_hm_sample.ipynb?plain=1#L290) |
 | JSON | 키와 값으로 구조화한 텍스트 형식. 설정·검증 기록에 사용한다. |
 | SHA-256 / 체크섬 | 파일 내용의 해시. 같은 입력인지 대조하며 원본 접근 허가를 대신하지 않는다. |
 | ZIP / 압축 | 여러 파일을 묶고 크기를 줄이는 형식. 복원 전 경로·구성·충돌을 검증한다. |

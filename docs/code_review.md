@@ -14,7 +14,7 @@ chosen_images = choose(image_paths, max_images, seed)
 archive.write(work / name, name)
 ```
 
-생성된 `hm_sample.zip`을 풀어 거래 CSV, 상품 CSV, `sample_manifest.json`, `images/`가 `data/raw/hm/` 아래에 오게 둡니다. 추출 기록의 마지막 유효 거래일은 5단계에서 RFM 기준일로 다시 씁니다. [청크 읽기](../notebooks/prepare_hm_sample.ipynb?plain=1#L99) · [실행 셀](../notebooks/prepare_hm_sample.ipynb?plain=1#L322)
+생성된 `hm_sample.zip`을 풀어 거래 CSV, 상품 CSV, `sample_manifest.json`, `images/`가 `data/raw/hm/` 아래에 오게 둡니다. 추출 기록의 마지막 유효 거래일은 5단계에서 RFM 기준일로 다시 씁니다. [청크 읽기](../notebooks/prepare_hm_sample.ipynb?plain=1#L120) · [실행 셀](../notebooks/prepare_hm_sample.ipynb?plain=1#L343)
 
 ## 2. 거래를 읽고 상품 정보 붙이기
 

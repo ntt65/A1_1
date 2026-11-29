@@ -39,7 +39,7 @@ chosen_images = choose(image_paths, max_images, seed)
 archive.write(work / name, name)
 ```
 
-ZIP을 풀면 `transactions_sample.csv`, `articles_sample.csv`, `images/`, `sample_manifest.json`이 생긴다. 분석 노트북은 `data/raw/hm/`에서 이 파일들을 읽는다. [노트북 원본](notebooks/prepare_hm_sample.ipynb?plain=1#L134) · [표본 복원](#비공개-데이터-준비)
+ZIP을 풀면 `transactions_sample.csv`, `articles_sample.csv`, `images/`, `sample_manifest.json`이 생긴다. 분석 노트북은 `data/raw/hm/`에서 이 파일들을 읽는다. [노트북 원본](notebooks/prepare_hm_sample.ipynb?plain=1#L155) · [표본 복원](#비공개-데이터-준비)
 
 ## 거래와 상품 처리 · `pipeline.py`
 
@@ -446,7 +446,7 @@ CSV는 쉼표로 열을 구분한 표 파일이다. 거래 표 `data/raw/hm/tran
 
 #### 표본 추출 기록과 분석 설정
 
-- **표본 추출 기록(manifest)**은 표본을 뽑을 때 사용한 기간·채널·난수 시드와 RFM 기준일을 저장한 파일이다. Kaggle에서 `notebooks/prepare_hm_sample.ipynb`를 실행하면 표본 ZIP에 이 기록을 넣는다. 로컬에서 ZIP을 풀면 `data/raw/hm/sample_manifest.json`에 있다. [추출 기록 작성 코드](notebooks/prepare_hm_sample.ipynb?plain=1#L269) · [표본 복원 방법](#비공개-데이터-준비)
+- **표본 추출 기록(manifest)**은 표본을 뽑을 때 사용한 기간·채널·난수 시드와 RFM 기준일을 저장한 파일이다. Kaggle에서 `notebooks/prepare_hm_sample.ipynb`를 실행하면 표본 ZIP에 이 기록을 넣는다. 로컬에서 ZIP을 풀면 `data/raw/hm/sample_manifest.json`에 있다. [추출 기록 작성 코드](notebooks/prepare_hm_sample.ipynb?plain=1#L290) · [표본 복원 방법](#비공개-데이터-준비)
 - **분석 설정(`SETTINGS`)**은 `notebooks/analysis_report.ipynb` 상단의 **설정** 코드 셀에서 항목 이름과 값을 짝지어 둔 Python 딕셔너리다. 분석을 시작할 때 시작일·종료일·시드·채널이 복원한 추출 기록과 일치하는지 확인한다. [설정 선언과 일치 검사](notebooks/analysis_report.ipynb?plain=1#L69)
 
 아래 표는 이 README의 결과를 얻을 때 사용한 값이다. 같은 표본을 다시 만들거나 다른 설정으로 실행할 때 확인한다. `NB_FEATURES`는 상품 피처 계산, `NB_RFM`은 고객별 구매 지표 계산 단계다. 표의 링크를 열면 해당 코드 위치로 이동한다.
