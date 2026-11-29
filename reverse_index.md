@@ -14,6 +14,7 @@
 | 상품명 길이·단어 수 | `src/pipeline.py::DataAnalyzer.extract_text_features` | 상품별 계산·거래 매핑·B4 |
 | 결측 대치·IQR·RFM | `src/pipeline.py::handle_missing_values/detect_outliers/calculate_rfm` | 계획 C1~C5·QA Q5~Q7·후속 회귀 검증 |
 | 실제 분석 호출·설정·차트·해석 | `notebooks/analysis_report.ipynb`의 `NB_*` 구간 | 파이프라인 공용 API·체크표 D·출력 공개 범위 |
+| 미션 구현을 실행 순서대로 읽기 | [코드 따라 해요](docs/code_review.md) | 표본 추출 노트북·`DataAnalyzer`·분석 노트북의 핵심 코드 |
 | 검증 실행·현재 가상환경 커널·출력 위치 | `utils/run_checks.py::main/run_notebook` | 회귀 검증·실행된 로컬 노트북·README |
 | 허용 라이브러리·설치 환경 | `requirements.txt`·README | 미션 원문·평가 원문·P0 |
 | 데이터 공개·Git 제외 | `.gitignore`·`AGENTS.md` | A1·F2·README·Git 노트북 출력 |
