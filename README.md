@@ -148,19 +148,66 @@ insights = write_insights(profile, manifest["reference_date"], OUTPUT / "insight
 *▲ 그림 1. 거래금액 히스토그램 (`01_histogram.png`)*  
 *X축: `Amount (source units)`(거래금액 원값 구간) · Y축: `Transaction rows`(거래 상품 행 건수)*
 
-**2. IQR 전후 박스플롯.** 상자의 가운데 선은 중앙값이고 상자 전체는 가운데 절반의 금액 범위다. 왼쪽 원금액과 오른쪽 보정 사본을 같은 금액 축에 놓아, 경계 밖 212행을 보정했을 때 큰 값이 줄어든 모습을 비교한다.
+**2. IQR 전후 박스플롯.** 상자의 가운데 선은 중앙값이고 상자 전체는 가운데 절반의 금액 범위다. 왼쪽 원금액과 오른쪽 보정 사본을 같은 금액 축에 놓아, 경계 밖 212행을 보정했을 때 큰 값이 줄어든 모습을 비교한다. [IQR 필요성과 한계](#iqr의-통계적-필요성과-한계) · [IQR 경계 계산 코드](utils/analytics.py#L117-L125) · [탐지와 보정 코드](src/pipeline.py#L174-L189)
+
+```text
+[IQR 계산식 · threshold = 1.5]
+1. 사분위수 범위 (가운데 50% 퍼짐)
+   Q1  = 하위 25% 값 (이번 표본 0.015237)
+   Q3  = 하위 75% 값 (이번 표본 0.033881)
+   IQR = Q3 − Q1    (이번 표본 0.018644)
+
+2. 이상치 경계 (경계값은 정상 범위에 포함)
+   하한(Lower) = Q1 − 1.5 × IQR = −0.012729
+   상한(Upper) = Q3 + 1.5 × IQR =  0.061847
+
+3. 탐지와 보정 (EDA 사본만 클리핑, 원금액은 보존)
+   이상치 판정 : x < 하한  OR  x > 상한  (하한 미만 0행 · 상한 초과 212행)
+   보정값      : clip(x, 하한, 상한) = min(max(x, 하한), 상한)
+```
 
 ![동일 금액의 IQR 보정 전후 요약](docs/results/figures/02_boxplot.png)  
 *▲ 그림 2. IQR 보정 전후 박스플롯 (`02_boxplot.png`)*  
 *X축: `EDA treatment`(`Raw` 원금액 vs `IQR clipped` 사본) · Y축: `Amount (source units)`(동일 금액 축)*
 
-**3. 세그먼트 막대그래프:** 원금액으로 RFM을 계산한 고객 1,000명이 어느 그룹에 얼마씩 속하는지 보여준다. 고객마다 막대 하나에 한 번씩 집계된다.
+**3. 세그먼트 막대그래프:** 원금액으로 RFM을 계산한 고객 1,000명이 어느 그룹에 얼마씩 속하는지 보여준다. 고객마다 막대 하나에 한 번씩 집계된다. [세부 계산 기준과 예시](#거래-정제와-고객별-계산-기준) · [RFM 계산 코드](utils/analytics.py#L146-L164)
+
+```text
+[RFM 계산식 · 기준일 2020-08-31]
+1. 원지표 (고객별 집계)
+   R (Recency)   = 기준일 − 마지막 구매일 (일)
+   F (Frequency) = 고유 구매일 수 (같은 날 여러 거래는 1일)
+   M (Monetary)  = 유효 거래 원금액 합계 (IQR 보정 미적용)
+
+2. 순위 비율과 1~4점 (동점은 평균 순위, R 내림차순 · F/M 오름차순)
+   p = (평균 순위 − 0.5) / 고객 수(1,000)
+   점수 = 1 (p ≤ 0.25) | 2 (p ≤ 0.50) | 3 (p ≤ 0.75) | 4 (p > 0.75)
+
+3. 그룹 배정 (위에서부터 첫 일치 조건 하나만 적용)
+   VIP       : R·F·M 점수 ≥ 3  AND  F ≥ 2
+   Loyal     : R·F 점수 ≥ 3    AND  F ≥ 2
+   New       : R 점수 ≥ 3      AND  F = 1
+   Churned   : R 점수 ≤ 2
+   Potential : 위 조건 외
+```
 
 ![고객 세그먼트별 인원](docs/results/figures/03_bar.png)  
 *▲ 그림 3. 고객 세그먼트별 인원 막대그래프 (`03_bar.png`)*  
 *X축: `Segment`(RFM 세그먼트) · Y축: `Customers`(고객 인원수)*
 
-**4. RFM 상관 히트맵:** 고객 1,000명의 RFM 지표 중 두 개를 골랐을 때 얼마나 함께 움직이는지 칸별로 보여준다. 구매일 수와 구매금액이 만나는 칸은 `0.64`로, 구매일이 많은 고객일수록 대체로 금액도 높았다.
+**4. RFM 상관 히트맵:** 고객 1,000명의 RFM 지표 중 두 개를 골랐을 때 얼마나 함께 움직이는지 칸별로 보여준다. 구매일 수와 구매금액이 만나는 칸은 `0.64`로, 구매일이 많은 고객일수록 대체로 금액도 높았다. [히트맵 생성 코드](utils/reporting.py#L54-L58)
+
+```python
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+sns.set_theme(style="whitegrid", font="DejaVu Sans")
+fig, ax = plt.subplots(figsize=(6, 5))
+corr = rfm[["Recency", "Frequency", "Monetary"]].corr()
+sns.heatmap(corr, annot=True, fmt=".2f", vmin=-1, vmax=1, cmap="vlag", ax=ax)
+ax.set(title="Customer-level RFM correlations", xlabel="RFM metric", ylabel="RFM metric")
+fig.tight_layout()
+```
 
 ![고객 RFM 상관 히트맵](docs/results/figures/04_heatmap.png)  
 *▲ 그림 4. 고객 RFM 상관 히트맵 (`04_heatmap.png`)*  
