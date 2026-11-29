@@ -142,7 +142,13 @@ insights = write_insights(profile, manifest["reference_date"], OUTPUT / "insight
 
 그림 1·2는 거래 한 줄의 금액 분포를, 그림 3·4는 고객을 한 명씩 세어 계산한 그룹 규모와 RFM 지표의 상관을 보여준다. 그림 5의 점 하나는 상품 사진 한 장, 그림 6의 점 하나는 한 달의 원금액 합계다. 무엇을 한 건으로 세는지 알면 거래가 많은 고객과 고객 수가 많은 그룹을 구분할 수 있다. 그림 아래에 축 이름과 단위를 적었다. [차트 생성 코드](utils/reporting.py#L35) · [노트북에서 차트 만들기(NB_PLOTS)](notebooks/analysis_report.ipynb?plain=1#L1998)
 
-**1. 거래금액 히스토그램:** 값이 집중된 구간과 긴 꼬리를 본다. 원본 금액을 사용하며, 금액이 낮은 쪽에 거래가 몰리고 높은 쪽으로 길게 늘어지는 모습을 볼 수 있다. 따라서 평균과 중앙값을 함께 읽는다.
+**1. 거래금액 히스토그램:** 값이 집중된 구간과 긴 꼬리를 본다. 원본 금액을 사용하며, 금액이 낮은 쪽에 거래가 몰리고 높은 쪽으로 길게 늘어지는 모습을 볼 수 있다. 따라서 평균과 중앙값을 함께 읽는다. [히스토그램 생성 코드](utils/reporting.py#L40-L45)
+
+```text
+[히스토그램 그리는 방식]
+- 테마·캔버스 : Seaborn 테마(sns.set_theme(style="whitegrid")) 적용 Matplotlib 캔버스(plt.subplots)
+- 그래프 함수 : ax.hist(..., bins=35)로 원본 거래금액(analyzer.df["price"]) 8,084건의 구간별 빈도(Transaction rows) 출력
+```
 
 ![거래금액 히스토그램](docs/results/figures/01_histogram.png)  
 *▲ 그림 1. 거래금액 히스토그램 (`01_histogram.png`)*  
