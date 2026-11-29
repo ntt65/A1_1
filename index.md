@@ -4,7 +4,7 @@
 
 | 파일 | 역할 |
 | --- | --- |
-| [README.md](README.md) | 미션 구현·결과·인사이트·실행 절차와 소스 구조 |
+| [README.md](README.md) | 표본 추출·파이프라인·분석 노트북의 핵심 코드와 실행 결과 |
 | [docs/a1_1_detailed_plan.md](docs/a1_1_detailed_plan.md) | 통합 구현 계획·계산 정의·평가 매핑·QA |
 | [docs/a1_1_checklist.md](docs/a1_1_checklist.md) | 완료 여부와 검증 증거 |
 | [docs/a1_1_mission.md](docs/a1_1_mission.md) | 미션 원문 |
